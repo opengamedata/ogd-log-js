@@ -89,7 +89,7 @@ export function BuildOGDUrl() {
         SessionConsts.SessionId.toString(),
         ...(SessionConsts.UserId ? [legacy ? "&user_id=" : "&player_id=", encodeURIComponent(SessionConsts.UserId)] : []),
         ...(!legacy && SessionConsts.InstanceId ? ["&instance_id=", encodeURIComponent(SessionConsts.InstanceId)] : []),
-        ...(legacy && SessionConsts.UserData ? ["&user_data=", encodeURIComponent(SessionConsts.UserData)] : []),
+        ...(SessionConsts.UserData ? ["&user_data=", encodeURIComponent(JSON.stringify(SessionConsts.UserData))] : []),
     ];
 
     return OGDLogEndpoint.concat(...params); // base for the logging endpoint
