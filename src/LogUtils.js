@@ -7,29 +7,30 @@
  * @author Alex Grabowski <ajgrabowski@wisc.edu>
  *   @version 0.1.0
  */
-import { OGDLogConsts, OGDLogEndpoint, OGDLogVersion, SessionConsts } from "./LogConsts";
+import { OGDLogConsts, OGDLogVersion, OGDSchemaVersion, SessionConsts } from "./LogConsts";
 
 /**
  *  a helper function used to calculate a piece of the uuid
- *  @param {number} uuid - uniquie user id
+ *  @param {string} uuid - uniquie user id
  *  @param {number} input - number to be used; i.e. date section
- *  @param {number} multiply - multiplier to be used in funciton
+ *  @param {number} multiply - a power of 10, which sets how many digits the section takes
  *  @returns a section
  */
 function UUIDAccumulate(uuid, input, multiply) {
-    return uuid * multiply + ((input | 0) % multiply);
+    return uuid + ((input | 0) % multiply).toString().padStart(Math.log10(multiply), "0");
 }
 
 /**
- * @returns a 17-digit unique identifier using the current datetime.
+ * @returns a 17-digit unique identifier using the current datetime, as a string, since a number can't hold
+ * 17 digits exactly
  */
 export function UUIDint() {
-    let uuid = 0;
+    let uuid = "";
 
     let now = new Date();
 
     uuid = UUIDAccumulate(uuid, now.getFullYear(), 100);
-    uuid = UUIDAccumulate(uuid, now.getMonth(), 100);
+    uuid = UUIDAccumulate(uuid, now.getMonth() + 1, 100);
     uuid = UUIDAccumulate(uuid, now.getDate(), 100);
     uuid = UUIDAccumulate(uuid, now.getHours(), 100);
     uuid = UUIDAccumulate(uuid, now.getMinutes(), 100);
@@ -68,19 +69,56 @@ export function EscapeJSONString(text) {
  * @returns {string} generates the Open Game Data uri from information in ./LogConsts
  */
 export function BuildOGDUrl() {
+    const endpoint = OGDLogConsts.Echo
+        ? OGDLogConsts.Endpoint.replace(/[^/]*$/, "echo.php")
+        : OGDLogConsts.Endpoint;
+    const legacy = OGDLogConsts.SchemaVersion === OGDSchemaVersion.V0_1;
+
+    if (OGDLogConsts.SchemaVersion !== OGDSchemaVersion.V0_1) {
+        // log.php reads the rest of the v1.0 session fields from the request body, see BuildOGDSessionParams
+        return endpoint.concat("?game_id=", OGDLogConsts.AppId.toUpperCase(), "&schema_version=", OGDSchemaVersion.V1_0);
+    }
+
     let params = [
         "?app_id=",
         OGDLogConsts.AppId.toUpperCase(), //done automatically to force convention
-        "&app_version=",
-        OGDLogConsts.AppVersion,
-        ...(OGDLogConsts.AppBranch ? ["&appbranch=", encodeURIComponent(OGDLogConsts.AppBranch)] : []),
-        "&log_version=",
-        OGDLogConsts.ClientLogVersion.toString(),
-        "&session_id=",
-        SessionConsts.SessionId.toString(),
-        ...(SessionConsts.UserId ? ["&user_id=", encodeURIComponent(SessionConsts.UserId)] : []),
-        ...(SessionConsts.UserData ? ["&user_data=", encodeURIComponent(SessionConsts.UserData)] : []),
+        "&schema_version=",
+        OGDSchemaVersion.V1_0
     ];
 
-    return OGDLogEndpoint.concat(...params); // base for the logging endpoint
+    return endpoint.concat(...params); // base for the logging endpoint
+}
+
+/**
+ * @param {object} [gameConfiguration]
+ * @param {object} [platform]
+ * @returns {string} the session fields sent as form fields ahead of the event data under OGDSchemaVersion.V1_0,
+ * ending in "&". Empty under OGDSchemaVersion.V0_1, where they're in the url.
+ */
+export function BuildOGDSessionParams(gameConfiguration = undefined, platform = undefined) {
+    if (OGDLogConsts.SchemaVersion === OGDSchemaVersion.V0_1) {
+        return "";
+    }
+
+    let params = [
+        "log_version=",
+        encodeURIComponent(OGDLogConsts.ClientLogVersion),
+        // source_version mirrors game_version: this library only logs events the game itself produced
+        "&game_version=",
+        encodeURIComponent(OGDLogConsts.AppVersion),
+        "&source_version=",
+        encodeURIComponent(OGDLogConsts.AppVersion),
+        "&session_id=",
+        SessionConsts.SessionId.toString(),
+        ...(OGDLogConsts.AppBranch ? ["&condition=", encodeURIComponent(OGDLogConsts.AppBranch)] : []),
+        ...(SessionConsts.UserId ? ["&player_id=", encodeURIComponent(SessionConsts.UserId)] : []),
+        ...(SessionConsts.InstanceId ? ["&instance_id=", encodeURIComponent(SessionConsts.InstanceId)] : []),
+        // context that shouldn't change during a session is sent here instead of with each event
+        ...(gameConfiguration ? ["&game_configuration=", encodeURIComponent(JSON.stringify(gameConfiguration))] : []),
+        ...(platform ? ["&platform=", encodeURIComponent(JSON.stringify(platform))] : []),
+        ...(SessionConsts.UserData ? ["&player_history=", encodeURIComponent(JSON.stringify(SessionConsts.UserData))] : []),
+        "&"
+    ];
+
+    return "".concat(...params);
 }
