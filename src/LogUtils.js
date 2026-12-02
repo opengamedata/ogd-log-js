@@ -72,6 +72,7 @@ export function BuildOGDUrl() {
     const endpoint = OGDLogConsts.Echo
         ? OGDLogConsts.Endpoint.replace(/[^/]*$/, "echo.php")
         : OGDLogConsts.Endpoint;
+    const legacy = OGDLogConsts.SchemaVersion === OGDSchemaVersion.V0_1;
 
     if (OGDLogConsts.SchemaVersion !== OGDSchemaVersion.V0_1) {
         // log.php reads the rest of the v1.0 session fields from the request body, see BuildOGDSessionParams
@@ -81,21 +82,8 @@ export function BuildOGDUrl() {
     let params = [
         "?app_id=",
         OGDLogConsts.AppId.toUpperCase(), //done automatically to force convention
-        // source_version mirrors game_version: this library only logs events the game itself produced
-        ...(legacy
-            ? ["&app_version=", OGDLogConsts.AppVersion]
-            : [
-                "&game_version=", encodeURIComponent(OGDLogConsts.AppVersion),
-                "&source_version=", encodeURIComponent(OGDLogConsts.AppVersion),
-                "&schema_version=", OGDSchemaVersion.V1_0
-            ]),
-        ...(OGDLogConsts.AppBranch ? ["&app_branch=", encodeURIComponent(OGDLogConsts.AppBranch)] : []),
-        "&log_version=",
-        encodeURIComponent(OGDLogConsts.ClientLogVersion),
-        "&session_id=",
-        SessionConsts.SessionId.toString(),
-        ...(SessionConsts.UserId ? ["&user_id=", encodeURIComponent(SessionConsts.UserId)] : []),
-        ...(SessionConsts.UserData ? ["&user_data=", encodeURIComponent(SessionConsts.UserData)] : []),
+        "&schema_version=",
+        OGDSchemaVersion.V1_0
     ];
 
     return endpoint.concat(...params); // base for the logging endpoint
