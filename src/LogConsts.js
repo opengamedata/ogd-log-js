@@ -49,6 +49,8 @@ Object.freeze(OGDSchemaVersion);
  */
 
 export const OGDLogVersion = "opengamedata";
+// TODO : The URL will change for new version. Would prefer to set up an OGDLogBaseURL or similar,
+// and a separate OGDLogEndpoint that just gives the file/endpoint to request.
 export const OGDLogEndpoint = "https://ogdlogger.fielddaylab.wisc.edu/logger/log.php";
 
 /**
