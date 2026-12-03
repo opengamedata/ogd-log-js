@@ -1,0 +1,26 @@
+name: Create NPM Package - JS Logging Client
+run-name: ${{ format('{0} - {1}', github.workflow, github.event_name == 'release' && github.ref || 'Manual Run') }}
+on:
+  workflow_call:
+    inputs:
+      upload:
+        type: boolean
+        description: "Whether the build should be uploaded to NPM"
+        required: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      # Setup .npmrc file to publish to npm
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: "22.x"
+          registry-url: "https://registry.npmjs.org"
+      - run: npm ci
+      - run: npm pack
+      - run: npm publish --access public
+        if: ${{inputs.upload}}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
