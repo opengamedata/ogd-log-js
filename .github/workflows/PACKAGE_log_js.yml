@@ -1,8 +1,11 @@
 name: Publish Package 📦️ to npmjs
 on:
-  push:
-    branches:
-      - main
+  workflow_call:
+    inputs:
+      upload:
+        type: boolean
+        description: "Whether the build should be uploaded to NPM"
+        required: true
 
 jobs:
   build:
@@ -15,6 +18,8 @@ jobs:
           node-version: "22.x"
           registry-url: "https://registry.npmjs.org"
       - run: npm ci
+      - run: npm pack
       - run: npm publish --access public
+        if: ${{inputs.upload}}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
