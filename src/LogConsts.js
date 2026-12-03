@@ -57,8 +57,8 @@ export const OGDLogEndpoint = "https://ogdlogger.fielddaylab.wisc.edu/logger/log
  * @type {OGDLogConsts}
  */
 export const OGDLogConsts = {
-    AppId: "mashopolis",
-    AppVersion: "0.1.0",
+    AppId: "UNTITLED_GAME",
+    AppVersion: "0.0.0",
     AppBranch: null,
     ClientLogVersion: null,
     SchemaVersion: OGDSchemaVersion.V1_0,
