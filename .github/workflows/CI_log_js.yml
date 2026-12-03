@@ -16,7 +16,6 @@ jobs:
 
   package:
     name: Test-Build NPM Package
-    needs: [setup, testbed_fileapi_local]
     uses: ./.github/workflows/PACKAGE_FileAPI.yml
     with:
       upload: false
