@@ -12,8 +12,6 @@ on:
     - 'package-lock.json'
 
 jobs:
-  setup:
-
   package:
     name: Test-Build NPM Package
     uses: ./.github/workflows/PACKAGE_log_js.yml
