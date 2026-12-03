@@ -1,4 +1,5 @@
-name: Create NPM Package
+name: Create NPM Package - JS Logging Client
+run-name: ${{ format('{0} - {1}', github.workflow, github.event_name == 'release' && github.ref || 'Manual Run') }}
 on:
   workflow_call:
     inputs:
