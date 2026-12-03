@@ -16,6 +16,6 @@ jobs:
 
   package:
     name: Test-Build NPM Package
-    uses: ./.github/workflows/PACKAGE_FileAPI.yml
+    uses: ./.github/workflows/PACKAGE_log_js.yml
     with:
       upload: false
