@@ -1,0 +1,27 @@
+# Workflow to deploy and test Files API to the production server
+name: Release Script - JS Logging Client
+run-name: ${{ format('{0} - {1}', github.workflow, github.event_name == 'release' && github.ref || 'Manual Run') }}
+on:
+  #create:
+  #  tags:
+  #    - '*'
+  workflow_dispatch:
+  release:
+    types: [released, prereleased]
+
+jobs:
+
+  publish_prerelease:
+    if: github.event.action == 'prereleased'
+    name: Build & Upload NPM Package
+    uses: ./.github/workflows/PACKAGE_FileAPI.yml
+    with:
+      tag: 'prerelease'
+      upload: true
+
+  publish:
+    if: github.event.action == 'released'
+    name: Build & Upload NPM Package
+    uses: ./.github/workflows/PACKAGE_FileAPI.yml
+    with:
+      upload: true
