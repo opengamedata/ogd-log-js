@@ -32,7 +32,7 @@ Object.seal(SessionConsts);
  */
 export const OGDSchemaVersion = {
     V0_1: "0.1",
-    V1_0: "1.0-alpha"
+    V1_0: "1.0"
 };
 
 Object.freeze(OGDSchemaVersion);
@@ -57,8 +57,8 @@ export const OGDLogEndpoint = "https://ogdlogger.fielddaylab.wisc.edu/logger/log
  * @type {OGDLogConsts}
  */
 export const OGDLogConsts = {
-    AppId: "mashopolis",
-    AppVersion: "0.1.0",
+    AppId: "UNTITLED_GAME",
+    AppVersion: "0.0.0",
     AppBranch: null,
     ClientLogVersion: null,
     SchemaVersion: OGDSchemaVersion.V1_0,
