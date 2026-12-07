@@ -1,7 +1,7 @@
 {
-  "name": "opengamedata-js-log",
+  "name": "opengamedata-log-js",
   "version": "3.0.0-rc1",
-  "description": "a javascript analytics service for opengamedata used in web games ",
+  "description": "Official distribution of the javascript analytics service for OpenGameData telemetry logging in web games.",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
