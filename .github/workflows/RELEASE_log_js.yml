@@ -11,6 +11,14 @@ on:
 
 jobs:
 
+  publish_prerelease:
+    if: github.event.action == 'prereleased'
+    name: Build & Upload NPM Package
+    uses: ./.github/workflows/PACKAGE_FileAPI.yml
+    with:
+      tag: 'prerelease'
+      upload: true
+
   publish:
     if: github.event.action == 'released'
     name: Build & Upload NPM Package
