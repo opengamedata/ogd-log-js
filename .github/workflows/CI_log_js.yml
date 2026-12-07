@@ -1,0 +1,19 @@
+# Workflow to deploy and test Files API to the CI server
+name: CI Script - JS Logging Client
+run-name: ${{ format('{0} - {1}', github.workflow, github.event_name == 'push' && github.event.head_commit.message || 'Manual Run') }}
+on:
+  workflow_dispatch:
+  push:
+    paths:
+    - '.github/workflows/CI_log_js.yml'
+    - 'src/**'
+    - 'index.js'
+    - 'package.json'
+    - 'package-lock.json'
+
+jobs:
+  package:
+    name: Test-Build NPM Package
+    uses: ./.github/workflows/PACKAGE_log_js.yml
+    with:
+      upload: false
