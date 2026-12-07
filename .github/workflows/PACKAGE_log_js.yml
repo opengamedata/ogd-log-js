@@ -16,6 +16,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    environment: npm_publish
     steps:
       - uses: actions/checkout@v7.0.1
       # Setup .npmrc file to publish to npm

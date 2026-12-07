@@ -14,7 +14,6 @@ jobs:
   publish_prerelease:
     if: github.event.action == 'prereleased'
     name: Build & Upload NPM Package
-    environment: npm_publish
     uses: ./.github/workflows/PACKAGE_log_js.yml
     with:
       tag: 'prerelease'
@@ -23,7 +22,6 @@ jobs:
   publish:
     if: github.event.action == 'released'
     name: Build & Upload NPM Package
-    environment: npm_publish
     uses: ./.github/workflows/PACKAGE_log_js.yml
     with:
       upload: true
