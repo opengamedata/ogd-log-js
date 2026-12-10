@@ -28,5 +28,3 @@ jobs:
       - run: npm pack
       - run: npm publish --access public --tag ${{ inputs.tag }}
         if: ${{inputs.upload}}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
