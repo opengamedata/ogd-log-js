@@ -15,9 +15,9 @@
   "author": "Alexander Grabowski (https://github.com/opengamedata/ogd-log-js)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/opengamedata/opengamedata-js-log/issues"
+    "url": "https://github.com/opengamedata/ogd-log-js/issues"
   },
-  "homepage": "https://github.com/opengamedata/opengamedata-js-log#readme",
+  "homepage": "https://github.com/opengamedata/ogd-log-js#readme",
   "dependencies": {
     "firebase": "^9.6.6"
   }
