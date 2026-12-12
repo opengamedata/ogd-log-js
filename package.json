@@ -7,12 +7,12 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
-    "url": "https://github.com/opengamedata/opengamedata-js-log"
+    "url": "https://github.com/opengamedata/ogd-log-js"
   },
   "keywords": [
     "opengamedata"
   ],
-  "author": "Alexander Grabowski (https://github.com/opengamedata/opengamedata-js-log)",
+  "author": "Alexander Grabowski (https://github.com/opengamedata/ogd-log-js)",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/opengamedata/opengamedata-js-log/issues"
