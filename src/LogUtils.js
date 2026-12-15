@@ -74,16 +74,16 @@ export function BuildOGDUrl() {
         : OGDLogConsts.Endpoint;
     const legacy = OGDLogConsts.SchemaVersion === OGDSchemaVersion.V0_1;
 
-    if (OGDLogConsts.SchemaVersion !== OGDSchemaVersion.V0_1) {
+    if (!legacy) {
         // log.php reads the rest of the v1.0 session fields from the request body, see BuildOGDSessionParams
-        return endpoint.concat("?game_id=", OGDLogConsts.AppId.toUpperCase(), "&schema_version=", OGDSchemaVersion.V1_0);
+        return endpoint.concat("?game_id=", OGDLogConsts.AppId.toUpperCase(), "&schema_version=", OGDLogConsts.SchemaVersion);
     }
 
     let params = [
         "?app_id=",
         OGDLogConsts.AppId.toUpperCase(), //done automatically to force convention
         "&schema_version=",
-        OGDSchemaVersion.V1_0
+        OGDLogConsts.SchemaVersion
     ];
 
     return endpoint.concat(...params); // base for the logging endpoint
