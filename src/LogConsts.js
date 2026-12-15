@@ -28,18 +28,11 @@ Object.seal(SessionConsts);
 
 /**
  * Version of the OpenGameData event schema to emit, as sent on the wire.
- *
- * These values are the literal `schema_version` strings log.php matches on, so they are
- * what goes on the wire verbatim. log.php selects the 1.0 schema only on `case "1.0-alpha":`
- * (ogd-api-logger/src/log.php); any other value falls through to the 0.1 schema, and for a
- * game in that file's LOGGER_GAMES list, on to the old LOGGER schema. The Unity package
- * sends "1.0-alpha" for the same reason.
- *
  * @typedef {string} OGDSchemaVersion
  */
 export const OGDSchemaVersion = {
     V0_1: "0.1",
-    V1_0: "1.0-alpha"
+    V1_0: "1.0"
 };
 
 Object.freeze(OGDSchemaVersion);
