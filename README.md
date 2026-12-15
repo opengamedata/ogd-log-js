@@ -1,4 +1,4 @@
-# opengamedata-log-js
+# opengamedata-js-log
 
 A Javascript service package for logging data in web games with OpenGameData's servers.
 
@@ -12,7 +12,7 @@ A Javascript service package for logging data in web games with OpenGameData's s
 
 using npm:
 
-`$ npm i opengamedata-log-js`
+`$ npm i opengamedata-js-log`
 
 ## Contents
 
@@ -48,7 +48,7 @@ Under schema `1.0`, every event carries an `event_id` from the OpenGameData even
 the codes grouped by category and family. Use `logEvent` to send one:
 
 ```js
-import { OGDEvents } from "opengamedata-log-js";
+import { OGDEvents } from "opengamedata-js-log";
 
 log.logEvent(OGDEvents.PlayerAction.PointAndClick.SelectObject, "select_crate", { crate: 3 });
 ```
@@ -62,17 +62,10 @@ edit it by hand. A workflow checks `ogd-standards` every day and opens a pull re
 
 The logger can emit either the original `0.1` event schema or the OpenGameData
 Event Standard `1.0`. It defaults to `V1_0`, so a game that updates this package
-moves to the new standard without calling `setSchemaVersion`.
-
-`OGDSchemaVersion.V1_0` is sent on the wire as `1.0-alpha`, which is the string
-`log.php` matches to select the 1.0 schema (and the same string the Unity package
-sends). Sending plain `1.0` silently falls back to the 0.1 schema, or to the old
-LOGGER schema for a game in `log.php`'s `LOGGER_GAMES` list.
-
-To stay on the old schema:
+moves to the new standard without calling `setSchemaVersion`. To stay on the old schema:
 
 ```js
-import { OGDSchemaVersion } from "opengamedata-log-js";
+import { OGDSchemaVersion } from "opengamedata-js-log";
 
 log.setSchemaVersion(OGDSchemaVersion.V0_1);
 ```
@@ -93,27 +86,13 @@ with each event, with the values they have when the request is sent.
 fields in the POST body, ahead of `data`, which is where `log.php` reads them.
 - Every event carries `event_data`, which is `{}` when there are no event parameters.
 
-### Endpoint
-
-Events go to `OGDLogEndpoint`, which is `OGDLogBaseURL` + `OGDLogFile.Log` —
-`https://logger.api.opengamedata.io/log.php`, the live logging API.
+### Testing Endpoint
 
 To send events to a different `log.php`, such as the testing endpoint, pass its URL to `setEndpoint`. Calling it with
 no URL goes back to the production endpoint.
 
 ```js
 log.setEndpoint("https://t-main-t---ogd-api-logger-test-3rlcoyes6a-uc.a.run.app/log.php");
-```
-
-`BuildOGDLogEndpoint(baseURL, file)` builds such a URL from a base URL, and
-`LegacyOGDLogEndpoint` is the retired `ogdlogger.fielddaylab.wisc.edu` host, kept
-reachable for a game that still needs it. That host does not read the 1.0 schema.
-
-```js
-import { BuildOGDLogEndpoint, LegacyOGDLogEndpoint, OGDLogFile } from "opengamedata-log-js";
-
-log.setEndpoint(BuildOGDLogEndpoint("https://my-test-host.example", OGDLogFile.Log));
-log.setEndpoint(LegacyOGDLogEndpoint);
 ```
 
 Use the endpoint's final URL, since a redirect can turn the upload into a GET without its data.
@@ -164,4 +143,4 @@ To update the local package, run the following command:
 
 ## Removal
 
-`$ npm uninstall opengamedata-log-js`
+`$ npm uninstall opengamedata-js-log`

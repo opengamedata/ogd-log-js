@@ -56,50 +56,9 @@ Object.freeze(OGDSchemaVersion);
  */
 
 export const OGDLogVersion = "opengamedata";
-
-/**
- * Base URL of the OpenGameData logging API, without a trailing slash.
- * The live API, on Cloud Run, which reads the 1.0 event schema.
- */
-export const OGDLogBaseURL = "https://logger.api.opengamedata.io";
-
-/**
- * Base URL of the retired logger host. It does not read the 1.0 event schema
- * (a v1.0-shaped event gets an error there), and is kept only so a game that
- * has to reach it can, via `setEndpoint(LegacyOGDLogEndpoint)`.
- */
-export const LegacyOGDLogBaseURL = "https://ogdlogger.fielddaylab.wisc.edu/logger";
-
-/**
- * The files the API serves, appended to a base URL.
- * @enum {string}
- */
-export const OGDLogFile = {
-    Log: "log.php",
-    Echo: "echo.php"
-};
-
-Object.freeze(OGDLogFile);
-
-/**
- * Joins a base URL and one of the OGDLogFile endpoints into a full URL.
- * @param {string} baseURL - base URL, with or without a trailing slash
- * @param {string} [file] - the file to request, defaults to OGDLogFile.Log
- * @returns {string}
- */
-export function BuildOGDLogEndpoint(baseURL, file = OGDLogFile.Log) {
-    return baseURL.replace(/\/+$/, "") + "/" + file;
-}
-
-/**
- * The default log.php events are sent to.
- */
-export const OGDLogEndpoint = BuildOGDLogEndpoint(OGDLogBaseURL);
-
-/**
- * The retired host's log.php, for a game that still has to reach it.
- */
-export const LegacyOGDLogEndpoint = BuildOGDLogEndpoint(LegacyOGDLogBaseURL);
+// TODO : The URL will change for new version. Would prefer to set up an OGDLogBaseURL or similar,
+// and a separate OGDLogEndpoint that just gives the file/endpoint to request.
+export const OGDLogEndpoint = "https://ogdlogger.fielddaylab.wisc.edu/logger/log.php";
 
 /**
  * @type {OGDLogConsts}

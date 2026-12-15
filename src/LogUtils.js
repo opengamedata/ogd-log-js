@@ -7,7 +7,7 @@
  * @author Alex Grabowski <ajgrabowski@wisc.edu>
  *   @version 0.1.0
  */
-import { OGDLogConsts, OGDLogFile, OGDLogVersion, OGDSchemaVersion, SessionConsts } from "./LogConsts";
+import { OGDLogConsts, OGDLogVersion, OGDSchemaVersion, SessionConsts } from "./LogConsts";
 
 /**
  *  a helper function used to calculate a piece of the uuid
@@ -70,7 +70,7 @@ export function EscapeJSONString(text) {
  */
 export function BuildOGDUrl() {
     const endpoint = OGDLogConsts.Echo
-        ? OGDLogConsts.Endpoint.replace(/[^/]*$/, OGDLogFile.Echo)
+        ? OGDLogConsts.Endpoint.replace(/[^/]*$/, "echo.php")
         : OGDLogConsts.Endpoint;
     const legacy = OGDLogConsts.SchemaVersion === OGDSchemaVersion.V0_1;
 
