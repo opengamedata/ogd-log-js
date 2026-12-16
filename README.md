@@ -88,11 +88,25 @@ fields in the POST body, ahead of `data`, which is where `log.php` reads them.
 
 ### Testing Endpoint
 
-To send events to a different `log.php`, such as the testing endpoint, pass its URL to `setEndpoint`. Calling it with
-no URL goes back to the production endpoint.
+An endpoint is a base URL plus the file to request, the same split the Unity package makes in
+`Configuration.cs`. The three environments are exported as `OGDLogBaseURL`, the two files as
+`OGDEndpointFile`, and `ComposeOGDEndpoint` joins them:
+
+| `OGDLogBaseURL` | URL |
+| --- | --- |
+| `PRODUCTION` | `https://ogdlogger.fielddaylab.wisc.edu/logger/` |
+| `STAGING` | `https://ogd-staging.fielddaylab.wisc.edu/opengamedata-logger/master/` |
+| `TESTING` | `https://t-main-t---ogd-api-logger-test-3rlcoyes6a-uc.a.run.app/` |
+
+A game that sets no endpoint sends to `PRODUCTION` + `log.php`, so most games need none of this.
+Unity picks its environment at compile time with `#if OGD_TESTING_ENDPOINT`; JavaScript has no
+compile-time defines, so pass the composed URL to `setEndpoint` instead. Calling it with no URL
+goes back to the production endpoint.
 
 ```js
-log.setEndpoint("https://t-main-t---ogd-api-logger-test-3rlcoyes6a-uc.a.run.app/log.php");
+import { ComposeOGDEndpoint, OGDLogBaseURL } from "opengamedata-log-js";
+
+log.setEndpoint(ComposeOGDEndpoint(OGDLogBaseURL.TESTING));
 ```
 
 Use the endpoint's final URL, since a redirect can turn the upload into a GET without its data.
@@ -102,7 +116,7 @@ the endpoint, which answers with each event as `log.php` would read it, and the 
 debug is on. `echo.php` is only on the testing endpoint for now.
 
 ```js
-log.setEndpoint("https://t-main-t---ogd-api-logger-test-3rlcoyes6a-uc.a.run.app/log.php");
+log.setEndpoint(ComposeOGDEndpoint(OGDLogBaseURL.TESTING));
 log.setEcho(true);
 ```
 

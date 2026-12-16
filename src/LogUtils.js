@@ -7,7 +7,7 @@
  * @author Alex Grabowski <ajgrabowski@wisc.edu>
  *   @version 0.1.0
  */
-import { OGDLogConsts, OGDLogVersion, OGDSchemaVersion, SessionConsts } from "./LogConsts";
+import { ComposeOGDEndpoint, OGDEndpointBase, OGDEndpointFile, OGDLogConsts, OGDLogVersion, OGDSchemaVersion, SessionConsts } from "./LogConsts";
 
 /**
  *  a helper function used to calculate a piece of the uuid
@@ -69,8 +69,10 @@ export function EscapeJSONString(text) {
  * @returns {string} generates the Open Game Data uri from information in ./LogConsts
  */
 export function BuildOGDUrl() {
+    // Echo swaps the file requested from the base url, the way OGD_ECHO_ENDPOINT swaps
+    // EndpointFile in the Unity package's Configuration.cs
     const endpoint = OGDLogConsts.Echo
-        ? OGDLogConsts.Endpoint.replace(/[^/]*$/, "echo.php")
+        ? ComposeOGDEndpoint(OGDEndpointBase(OGDLogConsts.Endpoint), OGDEndpointFile.ECHO)
         : OGDLogConsts.Endpoint;
     const legacy = OGDLogConsts.SchemaVersion === OGDSchemaVersion.V0_1;
 

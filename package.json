@@ -4,7 +4,7 @@
   "description": "Official distribution of the javascript analytics service for OpenGameData telemetry logging in web games.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "esbuild test/endpoint-composition.test.mjs --bundle --platform=node --outfile=node_modules/.cache/endpoint-composition.cjs && node node_modules/.cache/endpoint-composition.cjs"
   },
   "repository": {
     "url": "https://github.com/opengamedata/ogd-log-js"
@@ -20,5 +20,8 @@
   "homepage": "https://github.com/opengamedata/ogd-log-js#readme",
   "dependencies": {
     "firebase": "^9.6.6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

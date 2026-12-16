@@ -49,9 +49,68 @@ Object.freeze(OGDSchemaVersion);
  */
 
 export const OGDLogVersion = "opengamedata";
-// TODO : The URL will change for new version. Would prefer to set up an OGDLogBaseURL or similar,
-// and a separate OGDLogEndpoint that just gives the file/endpoint to request.
-export const OGDLogEndpoint = "https://ogdlogger.fielddaylab.wisc.edu/logger/log.php";
+
+/**
+ * The logging server environments, mirroring the OGD_TESTING_ENDPOINT / OGD_STAGING_ENDPOINT
+ * branches of LogEndpoint in Configuration.cs in the Unity package. Each one ends in a "/",
+ * so an OGDEndpointFile can be appended to it.
+ *
+ * JavaScript has no compile-time defines, so where Unity selects one of these with a #if,
+ * a game picks one at runtime: OGDLogger.setEndpoint(ComposeOGDEndpoint(OGDLogBaseURL.TESTING)).
+ *
+ * @typedef {string} OGDLogBaseURL
+ */
+export const OGDLogBaseURL = {
+    TESTING: "https://t-main-t---ogd-api-logger-test-3rlcoyes6a-uc.a.run.app/",
+    STAGING: "https://ogd-staging.fielddaylab.wisc.edu/opengamedata-logger/master/",
+    PRODUCTION: "https://ogdlogger.fielddaylab.wisc.edu/logger/"
+};
+
+Object.freeze(OGDLogBaseURL);
+
+/**
+ * The file requested from an OGDLogBaseURL, mirroring EndpointFile in Configuration.cs.
+ * ECHO answers with how LOG reads each event, without storing anything.
+ *
+ * @typedef {string} OGDEndpointFile
+ */
+export const OGDEndpointFile = {
+    LOG: "log.php",
+    ECHO: "echo.php"
+};
+
+Object.freeze(OGDEndpointFile);
+
+/**
+ * Joins one of the OGDLogBaseURL environments to one of the OGDEndpointFile files, the way
+ * Configuration.cs composes LogEndpoint as the base plus EndpointFile.
+ *
+ * @param {OGDLogBaseURL|string} baseURL - a base url, with or without its trailing "/"
+ * @param {OGDEndpointFile|string} [endpointFile] - the file to request, log.php by default
+ * @returns {string} the absolute url of the endpoint, without a query string
+ */
+export function ComposeOGDEndpoint(baseURL, endpointFile = OGDEndpointFile.LOG) {
+    return baseURL.endsWith("/") ? baseURL + endpointFile : baseURL + "/" + endpointFile;
+}
+
+/**
+ * Strips the file off an endpoint url, leaving the OGDLogBaseURL it was composed from,
+ * so the neighbouring OGDEndpointFile can be requested instead.
+ *
+ * @param {string} endpoint - the url of an endpoint file, without a query string
+ * @returns {string} the base url it sits in, ending in "/"
+ */
+export function OGDEndpointBase(endpoint) {
+    return endpoint.replace(/[^/]*$/, "");
+}
+
+/**
+ * The endpoint events are sent to unless a game calls OGDLogger.setEndpoint: the log.php of the
+ * production environment, composed from OGDLogBaseURL.PRODUCTION and OGDEndpointFile.LOG the way
+ * Configuration.cs composes its default. Games inherit this, so its value is deliberately
+ * unchanged from before the base/file split.
+ */
+export const OGDLogEndpoint = ComposeOGDEndpoint(OGDLogBaseURL.PRODUCTION, OGDEndpointFile.LOG);
 
 /**
  * @type {OGDLogConsts}
