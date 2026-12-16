@@ -8,8 +8,14 @@
  */
 
 import { SessionConsts, OGDLogConsts } from "./LogConsts";
-import { initializeApp, FirebaseOptions } from "firebase/app";
-import { getAnalytics, Analytics, logEvent } from "firebase/analytics";
+import { initializeApp } from "firebase/app";
+import { getAnalytics, logEvent } from "firebase/analytics";
+// FirebaseOptions, FirebaseApp and Analytics are types, not runtime exports, so they are
+// imported for the type annotations only. Importing them as values makes every bundler fail
+// with "No matching export ... for import" before the consumer's build even starts.
+/** @typedef {import("firebase/app").FirebaseOptions} FirebaseOptions */
+/** @typedef {import("firebase/app").FirebaseApp} FirebaseApp */
+/** @typedef {import("firebase/analytics").Analytics} Analytics */
 
 /** @type {FirebaseApp} */ let app = null;
 /** @type {Analytics} */ let analytics = null;
