@@ -155,8 +155,7 @@ export class OGDLogger {
      * Additionally triggers a rebuild of the OGD endpoint.
      *
      * Compose one of the named environments with ComposeOGDEndpoint, e.g.
-     * setEndpoint(ComposeOGDEndpoint(OGDLogBaseURL.TESTING)), which is the runtime
-     * equivalent of defining OGD_TESTING_ENDPOINT in the Unity package.
+     * setEndpoint(ComposeOGDEndpoint(OGDLogBaseURL.TESTING)).
      *
      * @param {string} endpoint - the url of log.php, without a query string
      */
