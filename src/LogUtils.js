@@ -69,8 +69,7 @@ export function EscapeJSONString(text) {
  * @returns {string} generates the Open Game Data uri from information in ./LogConsts
  */
 export function BuildOGDUrl() {
-    // Echo swaps the file requested from the base url, the way OGD_ECHO_ENDPOINT swaps
-    // EndpointFile in the Unity package's Configuration.cs
+    // Echo swaps the file requested, keeping the base the endpoint already points at
     const endpoint = OGDLogConsts.Echo
         ? ComposeOGDEndpoint(OGDEndpointBase(OGDLogConsts.Endpoint), OGDEndpointFile.ECHO)
         : OGDLogConsts.Endpoint;

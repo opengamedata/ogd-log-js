@@ -3,7 +3,7 @@
  * @fileoverview Asserts that the OGDLogBaseURL environments compose with the OGDEndpointFile
  * files into the expected absolute urls, that the default OGDLogEndpoint is unchanged from
  * before the base/file split, and that the OGDLogConsts.Echo path swaps the file rather than
- * the base.
+ * the base, including on a relative endpoint.
  *
  * The src modules import each other without file extensions, which node's ESM resolver won't
  * do, so bundle this file before running it:
@@ -19,49 +19,55 @@ import { BuildOGDUrl } from "../src/LogUtils";
 /** The value of OGDLogEndpoint before the base/file split, which games inherit. */
 const EndpointBeforeTheSplit = "https://ogdlogger.fielddaylab.wisc.edu/logger/log.php";
 
+/** The environments OGDLogBaseURL exports. STAGING is not one of them: its host answers 404. */
+const Environments = ["TESTING", "PRODUCTION"];
+
+const EndpointFiles = [OGDEndpointFile.LOG, OGDEndpointFile.ECHO];
+
 /** The urls Configuration.cs in the Unity package composes, copied from its LogEndpoint branches. */
 const UnityEndpoints = {
     TESTING: {
-        [OGDEndpointFile.LOG]: "https://t-main-t---ogd-api-logger-test-3rlcoyes6a-uc.a.run.app/log.php",
-        [OGDEndpointFile.ECHO]: "https://t-main-t---ogd-api-logger-test-3rlcoyes6a-uc.a.run.app/echo.php"
-    },
-    STAGING: {
-        [OGDEndpointFile.LOG]: "https://ogd-staging.fielddaylab.wisc.edu/opengamedata-logger/master/log.php",
-        [OGDEndpointFile.ECHO]: "https://ogd-staging.fielddaylab.wisc.edu/opengamedata-logger/master/echo.php"
+        "log.php": "https://t-main-t---ogd-api-logger-test-3rlcoyes6a-uc.a.run.app/log.php",
+        "echo.php": "https://t-main-t---ogd-api-logger-test-3rlcoyes6a-uc.a.run.app/echo.php"
     },
     PRODUCTION: {
-        [OGDEndpointFile.LOG]: "https://ogdlogger.fielddaylab.wisc.edu/logger/log.php",
-        [OGDEndpointFile.ECHO]: "https://ogdlogger.fielddaylab.wisc.edu/logger/echo.php"
+        "log.php": "https://ogdlogger.fielddaylab.wisc.edu/logger/log.php",
+        "echo.php": "https://ogdlogger.fielddaylab.wisc.edu/logger/echo.php"
     }
 };
 
 let checks = 0;
 
 function check(what, actual, expected) {
-    assert.equal(actual, expected, `${what}\n  expected: ${expected}\n  actual:   ${actual}`);
+    assert.equal(actual, expected, what + "\n  expected: " + expected + "\n  actual:   " + actual);
     checks++;
-    console.log(`  ok  ${what}\n        ${actual}`);
+    console.log("  ok  " + what + "\n        " + actual);
 }
 
 console.log("every base x every file composes to the url the Unity package uses:");
-for (const environment of Object.keys(UnityEndpoints)) {
-    for (const file of [OGDEndpointFile.LOG, OGDEndpointFile.ECHO]) {
+for (let e = 0; e < Environments.length; e++) {
+    for (let f = 0; f < EndpointFiles.length; f++) {
         check(
-            `${environment} + ${file}`,
-            ComposeOGDEndpoint(OGDLogBaseURL[environment], file),
-            UnityEndpoints[environment][file]
+            Environments[e] + " + " + EndpointFiles[f],
+            ComposeOGDEndpoint(OGDLogBaseURL[Environments[e]], EndpointFiles[f]),
+            UnityEndpoints[Environments[e]][EndpointFiles[f]]
         );
     }
 }
 
 console.log("\nComposeOGDEndpoint defaults to log.php, like EndpointFile in Configuration.cs:");
-for (const environment of Object.keys(UnityEndpoints)) {
+for (let e = 0; e < Environments.length; e++) {
     check(
-        `${environment} with no file`,
-        ComposeOGDEndpoint(OGDLogBaseURL[environment]),
-        UnityEndpoints[environment][OGDEndpointFile.LOG]
+        Environments[e] + " with no file",
+        ComposeOGDEndpoint(OGDLogBaseURL[Environments[e]]),
+        UnityEndpoints[Environments[e]][OGDEndpointFile.LOG]
     );
 }
+
+console.log("\nthe dead STAGING base is not offered as a selectable environment:");
+assert.equal(OGDLogBaseURL.STAGING, undefined);
+checks++;
+console.log("  ok  OGDLogBaseURL.STAGING is undefined");
 
 console.log("\nComposeOGDEndpoint tolerates a base that is missing its trailing slash:");
 check(
@@ -73,9 +79,6 @@ check(
 console.log("\nthe default a game inherits is byte-identical to the pre-change constant:");
 check("OGDLogEndpoint", OGDLogEndpoint, EndpointBeforeTheSplit);
 check("OGDLogConsts.Endpoint", OGDLogConsts.Endpoint, EndpointBeforeTheSplit);
-assert.equal(Buffer.compare(Buffer.from(OGDLogEndpoint, "utf8"), Buffer.from(EndpointBeforeTheSplit, "utf8")), 0);
-checks++;
-console.log("  ok  OGDLogEndpoint is byte-for-byte equal as utf-8");
 
 console.log("\nthe url actually built for a game that configures nothing:");
 OGDLogConsts.AppId = "AQUALAB";
@@ -107,9 +110,31 @@ check(
     UnityEndpoints.TESTING[OGDEndpointFile.LOG] + "?game_id=AQUALAB&schema_version=1.0"
 );
 
+console.log("\nEcho on a relative endpoint stays in the current directory, as it did before the split:");
+check(
+    "an empty base composes a bare filename",
+    ComposeOGDEndpoint("", OGDEndpointFile.ECHO),
+    "echo.php"
+);
+
+OGDLogConsts.Echo = true;
+OGDLogConsts.Endpoint = "log.php";
+check(
+    "Echo on a relative endpoint",
+    BuildOGDUrl(),
+    "echo.php?game_id=AQUALAB&schema_version=1.0"
+);
+
+OGDLogConsts.Endpoint = "logger/log.php";
+check(
+    "Echo on an endpoint relative to a subdirectory",
+    BuildOGDUrl(),
+    "logger/echo.php?game_id=AQUALAB&schema_version=1.0"
+);
+
 console.log("\nthe named bases are frozen, so a game cannot repoint them for everyone:");
-assert.throws(() => { "use strict"; OGDLogBaseURL.PRODUCTION = "https://example.com/"; }, TypeError);
+assert.throws(function () { "use strict"; OGDLogBaseURL.PRODUCTION = "https://example.com/"; }, TypeError);
 checks++;
 console.log("  ok  assigning to OGDLogBaseURL.PRODUCTION throws");
 
-console.log(`\n${checks} checks passed`);
+console.log("\n" + checks + " checks passed");

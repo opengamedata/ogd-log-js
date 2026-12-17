@@ -89,19 +89,25 @@ fields in the POST body, ahead of `data`, which is where `log.php` reads them.
 ### Testing Endpoint
 
 An endpoint is a base URL plus the file to request, the same split the Unity package makes in
-`Configuration.cs`. The three environments are exported as `OGDLogBaseURL`, the two files as
+`Configuration.cs`. The environments are exported as `OGDLogBaseURL`, the two files as
 `OGDEndpointFile`, and `ComposeOGDEndpoint` joins them:
 
 | `OGDLogBaseURL` | URL |
 | --- | --- |
 | `PRODUCTION` | `https://ogdlogger.fielddaylab.wisc.edu/logger/` |
-| `STAGING` | `https://ogd-staging.fielddaylab.wisc.edu/opengamedata-logger/master/` |
 | `TESTING` | `https://t-main-t---ogd-api-logger-test-3rlcoyes6a-uc.a.run.app/` |
+
+Unity also has an `OGD_STAGING_ENDPOINT` base,
+`https://ogd-staging.fielddaylab.wisc.edu/opengamedata-logger/master/`. It is deliberately **not**
+exported here: that host answers HTTP 404 for `log.php`, for `echo.php` and for the directory
+itself (checked 2026-12-17), so selecting it would silently send events nowhere. Pass the URL to
+`setEndpoint` by hand if you are restoring the host; it will be added back once it serves.
 
 A game that sets no endpoint sends to `PRODUCTION` + `log.php`, so most games need none of this.
 Unity picks its environment at compile time with `#if OGD_TESTING_ENDPOINT`; JavaScript has no
 compile-time defines, so pass the composed URL to `setEndpoint` instead. Calling it with no URL
-goes back to the production endpoint.
+goes back to the production endpoint. A relative endpoint stays relative: `setEndpoint("log.php")`
+keeps requests in the page's own directory, and `setEcho(true)` then requests `echo.php` beside it.
 
 ```js
 import { ComposeOGDEndpoint, OGDLogBaseURL } from "opengamedata-log-js";
