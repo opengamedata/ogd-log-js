@@ -133,9 +133,9 @@ check(
 );
 
 console.log("\nthe named bases are frozen, so a game cannot repoint them for everyone:");
-// the bundle esbuild emits is not a module, so the directive is what makes the write throw
-assert.throws(() => { "use strict"; OGDLogBaseURL.PRODUCTION = "https://example.com/"; }, TypeError);
+assert.equal(Object.isFrozen(OGDLogBaseURL), true);
+assert.equal(Object.isFrozen(OGDEndpointFile), true);
 checks++;
-console.log("  ok  assigning to OGDLogBaseURL.PRODUCTION throws");
+console.log("  ok  OGDLogBaseURL and OGDEndpointFile are frozen");
 
 console.log("\n" + checks + " checks passed");

@@ -100,8 +100,10 @@ An endpoint is a base URL plus the file to request, the same split the Unity pac
 Unity also has an `OGD_STAGING_ENDPOINT` base,
 `https://ogd-staging.fielddaylab.wisc.edu/opengamedata-logger/master/`. It is deliberately **not**
 exported here: that host answers HTTP 404 for `log.php`, for `echo.php` and for the directory
-itself (checked 2026-12-17), so selecting it would silently send events nowhere. Pass the URL to
-`setEndpoint` by hand if you are restoring the host; it will be added back once it serves.
+itself (checked 2026-12-17), so every batch sent to it is rejected and dropped — the logger reports
+this (`[OGDLogger] Dropped events the server rejected with status: 404`) and does not retry, since a
+4xx will not succeed on a resend. Pass the URL to `setEndpoint` by hand if you are restoring the
+host; it will be offered again once it serves.
 
 A game that sets no endpoint sends to `PRODUCTION` + `log.php`, so most games need none of this.
 Unity picks its environment at compile time with `#if OGD_TESTING_ENDPOINT`; JavaScript has no
