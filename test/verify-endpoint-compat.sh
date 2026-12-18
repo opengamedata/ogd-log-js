@@ -11,7 +11,17 @@ set -euo pipefail
 BASE=${1:-dfabfe6e9ed3d46559188d5193bc0a74944fcd0f}
 HEAD_SHA=${2:-$(git rev-parse HEAD)}
 WORK=$(mktemp -d)
-trap 'rm -rf "$WORK"' EXIT
+
+# Unregister the worktrees as well as deleting the directory. Removing $WORK alone would leave
+# stale registrations in the caller's repository if npm, esbuild or node failed under `set -e`.
+cleanup() {
+    for wt in "$WORK"/wt-* "$WORK/tools"; do
+        [ -d "$wt" ] && git worktree remove --force "$wt" 2>/dev/null || true
+    done
+    rm -rf "$WORK"
+    git worktree prune
+}
+trap cleanup EXIT
 
 cat > "$WORK/probe.mjs" <<'EOF'
 import { OGDLogConsts, OGDLogEndpoint } from "../src/LogConsts";
@@ -52,6 +62,7 @@ for sha in "$BASE" "$HEAD_SHA"; do
     git worktree remove --force "$wt"
 done
 git worktree remove --force "$WORK/tools"
+git worktree prune
 
 echo "--- BASELINE ($BASE) ---"; cat "$WORK/$BASE.txt"
 echo "--- BRANCH ($HEAD_SHA) ---"; cat "$WORK/$HEAD_SHA.txt"
