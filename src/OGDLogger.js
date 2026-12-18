@@ -154,6 +154,9 @@ export class OGDLogger {
      * Call with no endpoint to go back to the production one.
      * Additionally triggers a rebuild of the OGD endpoint.
      *
+     * Compose one of the named environments with ComposeOGDEndpoint, e.g.
+     * setEndpoint(ComposeOGDEndpoint(OGDLogBaseURL.TESTING)).
+     *
      * @param {string} endpoint - the url of log.php, without a query string
      */
     setEndpoint(endpoint = OGDLogEndpoint) {

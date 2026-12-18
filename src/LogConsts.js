@@ -49,9 +49,59 @@ Object.freeze(OGDSchemaVersion);
  */
 
 export const OGDLogVersion = "opengamedata";
-// TODO : The URL will change for new version. Would prefer to set up an OGDLogBaseURL or similar,
-// and a separate OGDLogEndpoint that just gives the file/endpoint to request.
-export const OGDLogEndpoint = "https://ogdlogger.fielddaylab.wisc.edu/logger/log.php";
+
+/**
+ * The logging server environments, from the LogEndpoint branches of Configuration.cs. Each ends
+ * in a "/", so an OGDEndpointFile can be appended to it.
+ * Unity's OGD_STAGING_ENDPOINT base is left out: it answers 404, measured 2026-12-17.
+ * @typedef {string} OGDLogBaseURL
+ */
+export const OGDLogBaseURL = {
+    TESTING: "https://t-main-t---ogd-api-logger-test-3rlcoyes6a-uc.a.run.app/",
+    PRODUCTION: "https://ogdlogger.fielddaylab.wisc.edu/logger/"
+};
+
+Object.freeze(OGDLogBaseURL);
+
+/**
+ * The file requested from an OGDLogBaseURL, from EndpointFile in Configuration.cs.
+ * @typedef {string} OGDEndpointFile
+ */
+export const OGDEndpointFile = {
+    LOG: "log.php",
+    ECHO: "echo.php"
+};
+
+Object.freeze(OGDEndpointFile);
+
+/**
+ * Joins a base url to the file to request, as Configuration.cs composes LogEndpoint.
+ *
+ * @param {OGDLogBaseURL|string} baseURL - a base url, with or without its trailing "/". Empty
+ * composes a relative url, leaving the request in the current directory.
+ * @param {OGDEndpointFile|string} [endpointFile] - the file to request, log.php by default
+ * @returns {string} the url of the endpoint, without a query string
+ */
+export function ComposeOGDEndpoint(baseURL, endpointFile = OGDEndpointFile.LOG) {
+    return baseURL === "" || baseURL.endsWith("/") ? baseURL + endpointFile : baseURL + "/" + endpointFile;
+}
+
+/**
+ * Strips the file off an endpoint url, leaving the base it sits in, so the neighbouring
+ * OGDEndpointFile can be requested instead.
+ *
+ * @param {string} endpoint - the url of an endpoint file, without a query string
+ * @returns {string} the base it sits in, ending in "/", or "" for a bare filename
+ */
+export function OGDEndpointBase(endpoint) {
+    return endpoint.replace(/[^/]*$/, "");
+}
+
+/**
+ * The endpoint events are sent to unless a game calls OGDLogger.setEndpoint. Games inherit this,
+ * so its value is deliberately unchanged from before the base/file split.
+ */
+export const OGDLogEndpoint = ComposeOGDEndpoint(OGDLogBaseURL.PRODUCTION, OGDEndpointFile.LOG);
 
 /**
  * @type {OGDLogConsts}
