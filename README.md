@@ -101,9 +101,10 @@ Unity also has an `OGD_STAGING_ENDPOINT` base,
 `https://ogd-staging.fielddaylab.wisc.edu/opengamedata-logger/master/`. It is deliberately **not**
 exported here: that host answers HTTP 404 for `log.php`, for `echo.php` and for the directory
 itself (checked 2026-12-17), so every batch sent to it is rejected and dropped — the logger reports
-this (`[OGDLogger] Dropped events the server rejected with status: 404`) and does not retry, since a
-4xx will not succeed on a resend. Pass the URL to `setEndpoint` by hand if you are restoring the
-host; it will be offered again once it serves.
+this (`[OGDLogger] Dropped events the server rejected with status: 404`) and does not retry, because
+a 404 will not succeed on a resend. (`OGDLogger.js:404` treats 4xx as permanent except 408 and 429,
+which are retried.) Pass the URL to `setEndpoint` by hand if you are restoring the host; it will be
+offered again once it serves.
 
 A game that sets no endpoint sends to `PRODUCTION` + `log.php`, so most games need none of this.
 Unity picks its environment at compile time with `#if OGD_TESTING_ENDPOINT`; JavaScript has no
